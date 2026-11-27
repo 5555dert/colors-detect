@@ -5,14 +5,23 @@ from picamera2 import Picamera2
 from basic_colormath import get_delta_e
 import RPi.GPIO as GPIO
 from RpiMotorLib import RpiMotorLib
+from adafruit_servokit import ServoKit
+
+mode = 'collect'
 
 dir = 18
 step = 17
 
+motor = RpiMotorLib.A4988Nema(dir, step, [0, 0, 0], 'A4988')
+kit = ServoKit(channels=16)
+
 last_time = time()
 
-motor = RpiMotorLib.A4988Nema(dir, step, [0, 0, 0], 'A4988')
-
+def servo_go(num):
+    kit.servo[num].angle = 60
+    motor.motor_go(False, 'Full', 500, 0.0075, False, 0.05)
+    kit.servo[num].angle = 0
+    
 def get_rgb(frame, rp=0.15):
     h, w = frame.shape[:2]
     cx, cy = w // 2, h // 2
@@ -51,20 +60,20 @@ while True:
 
     now_time = time()
 	
-    if now_time - last_time >= 5:
+    if now_time - last_time >= 10 and mode == 'sort':
         if len(colors) > 0:
             color = get_rgb(frame_rgb)
             num, diffs = diff(color, colors)
             print(color)
             print(num, diffs)
-            motor.motor_go(False, 'Full', 100 * num + 50, 0.0075, False, 0.05)
+            servo_go(num)
         else:
             print('Нет цветов для сравнения')
         last_time = now_time
 
     key = cv2.waitKey(1) & 0xFF
 
-    if key == ord('x'):
+    if key == ord('x') and mode == 'collect':
         color = get_rgb(frame_rgb)
         if len(colors) == 0:
             colors.append(color)
@@ -74,6 +83,10 @@ while True:
             else:
                 print('Этот цвет уже есть в списке')
         print(f"Цветов: {len(colors)}")
+        
+    elif key == ord('c') and mode == 'collect':
+        mode = 'sort'
+        
     elif key == ord('q'):
         break
 
