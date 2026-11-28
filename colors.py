@@ -9,13 +9,10 @@ from adafruit_servokit import ServoKit
 
 mode = 'collect'
 
-dir = 18
-step = 17
-
-motor = RpiMotorLib.A4988Nema(dir, step, [0, 0, 0], 'A4988')
+motor = RpiMotorLib.A4988Nema(18, 17, [0, 0, 0], 'A4988')    # dir = 18 step = 17
 kit = ServoKit(channels=16)
 
-last_time = time()
+last_time = 0 
 
 def servo_go(num):
     kit.servo[num].angle = 60
@@ -60,7 +57,7 @@ while True:
 
     now_time = time()
 	
-    if now_time - last_time >= 10 and mode == 'sort':
+    if now_time - last_time >= 15 and mode == 'sort':
         if len(colors) > 0:
             color = get_rgb(frame_rgb)
             num, diffs = diff(color, colors)
