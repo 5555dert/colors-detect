@@ -39,7 +39,7 @@ def diff(color, colors):
 colors = []
 
 picam2 = Picamera2()
-config = picam2.create_preview_configuration(main={"size": (480, 360)})
+config = picam2.create_preview_configuration(main={"size": (480, 360), "format": "RGB888"})
 picam2.configure(config)
 picam2.start()
 sleep(2) 
